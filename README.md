@@ -35,3 +35,22 @@ npm run dev
 2. Open Chrome DevTools → **Network** tab → set throttling to **Slow 3G**.
 3. Log in as an `agent` and navigate to `/agent`.
 4. Observe `"Loading agent tools…"` briefly, then capture the separate `AgentPanel-*.js` chunk request in the Network tab.
+
+## Backend Run Instructions
+
+```bash
+cd backend
+npm install
+# Ensure MongoDB is running locally on mongodb://127.0.0.1:27017/swiftparcel
+npm start
+```
+
+## MongoDB Setup
+
+1. Start your local MongoDB service (`mongod` or MongoDB Compass/Service).
+2. Configure `backend/.env` with `MONGO_URI=mongodb://127.0.0.1:27017/swiftparcel`, `JWT_SECRET`, and `PORT=5000`.
+3. To create an **agent** account, register normally via `POST /api/v1/auth/register` and then update that user's `role` field to `"agent"` directly in MongoDB.
+
+## Richardson Maturity Model Level 2
+
+SwiftParcel's API achieves **Richardson Maturity Model Level 2** because it exposes distinct resource URIs (`/api/v1/hubs`, `/api/v1/parcels`) rather than a single RPC endpoint, and uses standard HTTP verbs (`GET`, `POST`, `PATCH`) paired with semantically accurate HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`).
