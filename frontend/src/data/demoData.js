@@ -1,0 +1,55 @@
+export const DEMO_HUBS = [
+  'Ahmedabad Hub',
+  'Mumbai Hub',
+  'Delhi Hub',
+  'Bengaluru Hub',
+  'Surat Hub',
+];
+
+export const INITIAL_PARCELS = [
+  {
+    trackingId: 'SP-1001',
+    originHub: 'Ahmedabad Hub',
+    destinationCity: 'Mumbai',
+    weightKg: 2,
+    serviceType: 'express',
+    status: 'booked',
+    charge: 135,
+  },
+  {
+    trackingId: 'SP-1002',
+    originHub: 'Mumbai Hub',
+    destinationCity: 'Pune',
+    weightKg: 3.5,
+    serviceType: 'standard',
+    status: 'in-transit',
+    charge: 120,
+  },
+  {
+    trackingId: 'SP-1003',
+    originHub: 'Delhi Hub',
+    destinationCity: 'Jaipur',
+    weightKg: 1,
+    serviceType: 'express',
+    status: 'out-for-delivery',
+    charge: 105,
+  },
+  {
+    trackingId: 'SP-1004',
+    originHub: 'Bengaluru Hub',
+    destinationCity: 'Chennai',
+    weightKg: 4,
+    serviceType: 'standard',
+    status: 'delivered',
+    charge: 130,
+  },
+  {
+    trackingId: 'SP-1005',
+    originHub: 'Surat Hub',
+    destinationCity: 'Vadodara',
+    weightKg: 1.5,
+    serviceType: 'standard',
+    status: 'cancelled',
+    charge: 80,
+  },
+];
