@@ -64,3 +64,18 @@ node seed.js
 
 - Safely migrates any existing records from `customers`/`hubs`/`parcels` to `Customer`/`Hub`/`Parcel` without deleting data.
 - Seeds `Anand Hub` (388001, operational), `Surat Hub` (395003, operational), and `Nadiad Hub` (387001, non-operational) idempotently.
+
+## Cache Response-Time Evidence (Task 5)
+
+| Request | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
+| --- | --- | --- |
+| Run 1 | _pending_ | _pending_ |
+| Run 2 | _pending_ | _pending_ |
+| Run 3 | _pending_ | _pending_ |
+| **Average** | _pending_ | _pending_ |
+
+_Interpretation: (Add one sentence interpreting actual timings after recording Postman measurements.)_
+
+## Scaling Analysis (Task 5)
+
+Running three backend instances behind a load balancer gives each instance its own independent `node-cache` memory and in-process `EventEmitter`. As a result, a `PATCH /api/v1/hubs/:id` invalidation on one instance leaves stale `hubs:all` cache entries on the other two, and instance-local `parcel-booked` events cannot be observed or retried across instances if a process restarts. To keep services stateless and horizontally scalable, replace in-memory `node-cache` with a shared **Redis** cache and replace in-process `EventEmitter` with a durable **message broker/queue** (e.g., RabbitMQ or Redis/BullMQ).
