@@ -54,3 +54,13 @@ npm start
 ## Richardson Maturity Model Level 2
 
 SwiftParcel's API achieves **Richardson Maturity Model Level 2** because it exposes distinct resource URIs (`/api/v1/hubs`, `/api/v1/parcels`) rather than a single RPC endpoint, and uses standard HTTP verbs (`GET`, `POST`, `PATCH`) paired with semantically accurate HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`).
+
+## Seed Command (Task 4)
+
+```bash
+cd backend
+node seed.js
+```
+
+- Safely migrates any existing records from `customers`/`hubs`/`parcels` to `Customer`/`Hub`/`Parcel` without deleting data.
+- Seeds `Anand Hub` (388001, operational), `Surat Hub` (395003, operational), and `Nadiad Hub` (387001, non-operational) idempotently.

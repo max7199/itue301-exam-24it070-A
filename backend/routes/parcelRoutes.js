@@ -1,4 +1,5 @@
 const express = require('express');
+const Hub = require('../models/Hub');
 const Parcel = require('../models/Parcel');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
@@ -6,21 +7,26 @@ const validateParcel = require('../middleware/validateParcel');
 
 const router = express.Router();
 
-const NEXT_STATUS = {
-  booked: 'in-transit',
-  'in-transit': 'out-for-delivery',
-  'out-for-delivery': 'delivered',
-};
+const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
 
 // POST /api/v1/parcels
 router.post('/', authGuard, authorize('customer'), validateParcel, async (req, res, next) => {
   try {
-    const { originHubId, destinationCity, weightKg, serviceType } = req.body;
+    const { originHubId, destinationCity, weightKg, serviceType = 'standard' } = req.body;
+
+    const hub = await Hub.findById(originHubId);
+    if (!hub || !hub.isOperational) {
+      return res.status(400).json({
+        success: false,
+        message: 'Origin hub does not exist or is non-operational.',
+      });
+    }
+
     const numericWeight = Number(weightKg);
     const charge = Math.round(
       (50 + 20 * numericWeight) * (serviceType === 'express' ? 1.5 : 1)
     );
-    const trackingId = `SP-${Date.now().toString().slice(-6)}`;
+    const trackingId = `SP${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
 
     const parcel = await Parcel.create({
       trackingId,
@@ -42,7 +48,9 @@ router.post('/', authGuard, authorize('customer'), validateParcel, async (req, r
 // GET /api/v1/parcels/my
 router.get('/my', authGuard, authorize('customer'), async (req, res, next) => {
   try {
-    const parcels = await Parcel.find({ customerId: req.user.id }).sort({ createdAt: -1 });
+    const parcels = await Parcel.find({ customerId: req.user.id })
+      .sort({ createdAt: -1 })
+      .populate('originHubId', 'name city');
     res.status(200).json({ success: true, parcels });
   } catch (err) {
     next(err);
@@ -59,6 +67,13 @@ router.patch('/:id/cancel', authGuard, async (req, res, next) => {
 
     if (parcel.customerId.toString() !== req.user.id) {
       return res.status(403).json({ success: false, message: 'Forbidden: not parcel owner.' });
+    }
+
+    if (parcel.status !== 'booked') {
+      return res.status(400).json({
+        success: false,
+        message: 'Only booked parcels can be cancelled.',
+      });
     }
 
     parcel.status = 'cancelled';
@@ -78,18 +93,36 @@ router.patch('/:id/status', authGuard, authorize('agent'), async (req, res, next
       return res.status(404).json({ success: false, message: 'Parcel not found.' });
     }
 
-    const nextStatus = NEXT_STATUS[parcel.status];
-    if (!nextStatus) {
+    const currentIndex = FLOW.indexOf(parcel.status);
+    if (currentIndex === -1 || currentIndex === FLOW.length - 1) {
       return res.status(400).json({
         success: false,
         message: `Cannot advance parcel from '${parcel.status}' status.`,
       });
     }
 
-    parcel.status = nextStatus;
-    await parcel.save();
+    const nextStatus = FLOW[currentIndex + 1];
+    if (req.body.status && req.body.status !== nextStatus) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid transition. Next allowed status is '${nextStatus}'.`,
+      });
+    }
 
-    res.status(200).json({ success: true, parcel });
+    const updated = await Parcel.findOneAndUpdate(
+      { _id: req.params.id, status: parcel.status },
+      { status: nextStatus },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(409).json({
+        success: false,
+        message: 'Parcel status was updated concurrently. Please retry.',
+      });
+    }
+
+    res.status(200).json({ success: true, parcel: updated });
   } catch (err) {
     next(err);
   }
