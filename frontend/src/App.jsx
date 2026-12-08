@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import NavBar from './components/NavBar';
@@ -6,33 +6,10 @@ import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import BookParcelPage from './pages/BookParcelPage';
 import MyParcelsPage from './pages/MyParcelsPage';
-import { INITIAL_PARCELS } from './data/demoData';
 
 const AgentPanel = lazy(() => import('./pages/AgentPanel'));
 
 export default function App() {
-  const [parcels, setParcels] = useState(INITIAL_PARCELS);
-
-  function handleBookParcel(newParcelData) {
-    const nextNumber = 1001 + parcels.length;
-    const newParcel = {
-      trackingId: `SP-${nextNumber}`,
-      ...newParcelData,
-      status: 'booked',
-    };
-    setParcels((prev) => [newParcel, ...prev]);
-  }
-
-  function handleCancelParcel(trackingId) {
-    setParcels((prev) =>
-      prev.map((parcel) =>
-        parcel.trackingId === trackingId
-          ? { ...parcel, status: 'cancelled' }
-          : parcel
-      )
-    );
-  }
-
   return (
     <AuthProvider>
       <BrowserRouter>
@@ -43,7 +20,7 @@ export default function App() {
             path="/book"
             element={
               <ProtectedRoute>
-                <BookParcelPage onBookParcel={handleBookParcel} />
+                <BookParcelPage />
               </ProtectedRoute>
             }
           />
@@ -51,10 +28,7 @@ export default function App() {
             path="/my-parcels"
             element={
               <ProtectedRoute>
-                <MyParcelsPage
-                  parcels={parcels}
-                  onCancelParcel={handleCancelParcel}
-                />
+                <MyParcelsPage />
               </ProtectedRoute>
             }
           />

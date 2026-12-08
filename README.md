@@ -15,3 +15,23 @@ npm run dev
 - **After (`React.lazy` + `Suspense` for `AgentPanel`):**
   - `dist/assets/index-CewHv7Rz.js` — `272.22 kB` (`86.25 kB` gzip)
   - `dist/assets/AgentPanel-q8hlEEf4.js` — `0.32 kB` (`0.23 kB` gzip)
+
+| Build Mode | Main JS Bundle | AgentPanel Chunk |
+| --- | --- | --- |
+| Eager `AgentPanel` import | `271.15 kB` (`85.81 kB` gzip) | — |
+| `React.lazy` + `Suspense` | `272.22 kB` (`86.25 kB` gzip) | `0.32 kB` (`0.23 kB` gzip) |
+
+## API Response Assumptions (For Task 3 Backend)
+
+- `POST /api/v1/auth/login` → `{ token, user: { name, email, role } }` (or `{ token, role, customer }`)
+- `GET /api/v1/hubs` → `{ hubs: [{ _id, name }] }` or array `[{ _id, name }]`
+- `GET /api/v1/parcels/my` → `{ parcels: [...] }` or array `[...]` (each with `_id, trackingId, destinationCity, weightKg, serviceType, status, charge`)
+- `POST /api/v1/parcels` → `{ parcel: { trackingId, ... } }` or `{ trackingId, ... }`
+- `PATCH /api/v1/parcels/:id/cancel` → `{ parcel: { _id, status: 'cancelled', ... } }` or updated parcel object
+
+## DevTools Slow 3G Chunk Capture Instructions
+
+1. Run `npm run build` and `npm run preview` in `frontend/`.
+2. Open Chrome DevTools → **Network** tab → set throttling to **Slow 3G**.
+3. Log in as an `agent` and navigate to `/agent`.
+4. Observe `"Loading agent tools…"` briefly, then capture the separate `AgentPanel-*.js` chunk request in the Network tab.
